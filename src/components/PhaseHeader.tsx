@@ -20,10 +20,10 @@ export function PhaseHeader({
   const progressPercent = Math.round((completedCount / totalCount) * 100);
 
   return (
-    <header className="rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-sky-50 p-4 shadow-sm">
+    <header className="rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-sky-50 p-4 shadow-sm sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-400 bg-white text-3xl shadow-sm">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 border-amber-400 bg-white text-3xl shadow-xs">
             🕒
           </div>
           <div>
@@ -52,17 +52,17 @@ export function PhaseHeader({
             const isDone = idx < currentIdx;
             const phaseLabel =
               phaseId === "pagi"
-                ? "Pagi"
+                ? "🌅 Pagi"
                 : phaseId === "istirahat"
-                  ? "Istirahat"
-                  : "Siang";
+                  ? "☀️ Istirahat"
+                  : "🌤️ Siang";
 
             return (
               <div
                 key={phaseId}
                 className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all sm:text-sm ${
                   isCurrent
-                    ? "border-sky-600 bg-sky-600 text-white shadow-sm"
+                    ? "border-sky-700 bg-sky-600 text-white shadow-sm"
                     : isDone
                       ? "border-emerald-400 bg-emerald-100 text-emerald-900"
                       : "border-slate-200 bg-white text-slate-500"

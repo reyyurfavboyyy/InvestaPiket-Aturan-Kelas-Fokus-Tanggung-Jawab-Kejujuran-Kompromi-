@@ -283,7 +283,7 @@ export function ClassroomScene({
       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-black text-slate-900 sm:text-xl">
-            🏫 Ruang Kelas 2B — Ayo Cek Sekitar Kelas!
+            🏫 Ruang Kelas 2B: Ayo Cek Sekitar Kelas!
           </h2>
           <p className="text-sm font-semibold text-slate-600">
             Ketuk sudut kelas yang menyala untuk melihat situasi dan membantu
@@ -306,12 +306,12 @@ export function ClassroomScene({
               type="button"
               disabled={!canClick}
               onClick={() => scenario && canClick && onSelectScenario(scenario.id)}
-              className={`group relative flex flex-col justify-between rounded-3xl border-3 p-4 text-left transition-all duration-200 ${
+              className={`group relative flex flex-col justify-between rounded-3xl border-2 border-b-4 p-4 text-left transition-all duration-200 ${
                 isCurrentTarget && canClick
-                  ? "cursor-pointer border-sky-500 bg-gradient-to-br from-sky-50 to-amber-50 shadow-md hover:-translate-y-1 hover:border-sky-600 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-sky-300"
+                  ? "cursor-pointer border-sky-500 bg-gradient-to-br from-sky-50 to-amber-50 shadow-md hover:-translate-y-1 hover:border-sky-600 hover:shadow-lg active:translate-y-0 focus:outline-none focus:ring-4 focus:ring-sky-300"
                   : isDone
                     ? canClick
-                      ? "cursor-pointer border-emerald-300 bg-emerald-50/70 hover:-translate-y-0.5 hover:border-emerald-400"
+                      ? "cursor-pointer border-emerald-400 bg-emerald-50/80 hover:-translate-y-0.5 hover:border-emerald-500"
                       : "cursor-default border-emerald-200 bg-emerald-50/50"
                     : "cursor-not-allowed border-slate-200 bg-slate-50 opacity-75"
               }`}
@@ -323,7 +323,7 @@ export function ClassroomScene({
                 </span>
 
                 {scenario && isCurrentTarget && !isDone && (
-                  <span className="animate-pulse rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-900 shadow-xs">
+                  <span className="rounded-full border border-amber-500 bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 shadow-xs">
                     ✨ Mainkan Level {scenario.level}!
                   </span>
                 )}
@@ -383,7 +383,7 @@ export function ClassroomScene({
                         : "bg-sky-600 group-hover:bg-sky-700"
                     }`}
                   >
-                    {isDone ? "Ulang" : "Buka →"}
+                    {isDone ? "Ulang" : "Buka"}
                   </span>
                 )}
               </div>

@@ -3,6 +3,7 @@
 import { getBadgeForMetrics } from "@/data/scenarios";
 import { CompletedDayRecord, Metrics, ReflectionLogItem } from "@/types/game";
 import { MetricsBar } from "./MetricsBar";
+import { SoundToggle } from "./SoundToggle";
 
 interface SummaryScreenProps {
   metrics: Metrics;
@@ -10,6 +11,8 @@ interface SummaryScreenProps {
   history: CompletedDayRecord[];
   onPlayAgain: () => void;
   onClearHistory: () => void;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
 export function SummaryScreen({
@@ -18,12 +21,17 @@ export function SummaryScreen({
   history,
   onPlayAgain,
   onClearHistory,
+  soundEnabled,
+  onToggleSound,
 }: SummaryScreenProps) {
   const badge = getBadgeForMetrics(metrics);
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-5 px-4 py-6 sm:py-10">
       <div className="rounded-3xl border-4 border-emerald-400 bg-white p-6 shadow-xl sm:p-8">
+        <div className="mb-3 flex justify-end">
+          <SoundToggle enabled={soundEnabled} onToggle={onToggleSound} />
+        </div>
         {/* Celebration Banner */}
         <div className="text-center">
           <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-amber-300 bg-amber-50 text-5xl shadow-sm">
@@ -72,7 +80,7 @@ export function SummaryScreen({
                       : item.phase === "istirahat"
                         ? "Istirahat"
                         : "Siang"}{" "}
-                    • Level {item.level} • {item.zoneLabel} —{" "}
+                    • Level {item.level} • {item.zoneLabel}:{" "}
                     {item.scenarioTitle}
                   </p>
                   <p className="mt-0.5 text-sm font-bold leading-snug text-slate-800 sm:text-base">
@@ -109,7 +117,7 @@ export function SummaryScreen({
             <button
               type="button"
               onClick={onClearHistory}
-              className="cursor-pointer rounded-xl border border-slate-300 px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+              className="min-h-[44px] cursor-pointer rounded-xl border-2 border-slate-300 px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
             >
               Hapus Riwayat
             </button>
@@ -118,16 +126,16 @@ export function SummaryScreen({
             {history.map((entry) => (
               <div
                 key={entry.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm"
               >
                 <span className="font-extrabold text-slate-800">
                   {entry.badgeTitle}
                 </span>
-                <div className="flex items-center gap-3 text-xs font-bold text-slate-600">
+                <div className="flex items-center gap-3 text-xs font-bold text-slate-700">
                   <span>🧹 {entry.metrics.kerapian}</span>
                   <span>🤝 {entry.metrics.kepercayaan}</span>
                   <span>⭐ {entry.metrics.tanggungJawab}</span>
-                  <span className="text-slate-400">• {entry.completedAt}</span>
+                  <span className="text-slate-600">• {entry.completedAt}</span>
                 </div>
               </div>
             ))}

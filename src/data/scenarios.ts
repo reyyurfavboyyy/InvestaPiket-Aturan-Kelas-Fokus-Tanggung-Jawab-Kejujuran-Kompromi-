@@ -393,7 +393,7 @@ export const SCENARIOS: Scenario[] = [
     title: "Barang Kelas Belum Kembali",
     speaker: "bu_guru",
     storyText:
-      "Sebentar lagi bel pulang! Bu Maya meminta cek sudut buku. Ternyata 2 buku cerita dan gunting kelas belum ada di rak—tadi kamu lihat Edo memakainya di belakang.",
+      "Sebentar lagi bel pulang! Bu Maya meminta cek sudut buku. Ternyata 2 buku cerita dan gunting kelas belum ada di rak, tadi kamu lihat Edo memakainya di belakang.",
     choices: [
       {
         id: "buku-ajak-baik",

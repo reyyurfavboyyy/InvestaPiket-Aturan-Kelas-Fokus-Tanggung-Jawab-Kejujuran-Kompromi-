@@ -1,21 +1,30 @@
 "use client";
 
 import { CompletedDayRecord } from "@/types/game";
+import { SoundToggle } from "./SoundToggle";
 
 interface WelcomeScreenProps {
   onStart: () => void;
   history: CompletedDayRecord[];
+  soundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
-export function WelcomeScreen({ onStart, history }: WelcomeScreenProps) {
+export function WelcomeScreen({
+  onStart,
+  history,
+  soundEnabled,
+  onToggleSound,
+}: WelcomeScreenProps) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col items-center justify-center px-4 py-8">
       <div className="w-full rounded-3xl border-4 border-amber-300 bg-white p-6 shadow-xl sm:p-10">
-        {/* Hero badge */}
-        <div className="mb-4 flex justify-center">
+        {/* Top bar with sound toggle */}
+        <div className="mb-4 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border-2 border-sky-300 bg-sky-50 px-4 py-1.5 text-sm font-black text-sky-800">
             🏫 Permainan Edukasi Kelas 1–3 SD
           </span>
+          <SoundToggle enabled={soundEnabled} onToggle={onToggleSound} />
         </div>
 
         <h1 className="text-center text-3xl font-black tracking-tight text-slate-900 sm:text-5xl">

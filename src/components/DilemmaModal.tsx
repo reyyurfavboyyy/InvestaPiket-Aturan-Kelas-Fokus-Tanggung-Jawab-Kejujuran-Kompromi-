@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { CHARACTERS } from "@/data/scenarios";
 import { InteractionStep } from "@/context/GameContext";
 import { ChoiceOption, RepairOption, Scenario } from "@/types/game";
@@ -12,6 +13,7 @@ interface DilemmaModalProps {
   onSelectChoice: (choice: ChoiceOption) => void;
   onSelectRepair: (repair: RepairOption) => void;
   onContinue: () => void;
+  onClose: () => void;
 }
 
 export function DilemmaModal({
@@ -22,7 +24,19 @@ export function DilemmaModal({
   onSelectChoice,
   onSelectRepair,
   onContinue,
+  onClose,
 }: DilemmaModalProps) {
+  useEffect(() => {
+    if (step !== "choosing") return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [step, onClose]);
+
   if (step === "idle") return null;
 
   const speaker = CHARACTERS[scenario.speaker];
@@ -37,18 +51,25 @@ export function DilemmaModal({
       aria-modal="true"
       aria-labelledby="dilemma-title"
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-4 border-sky-400 bg-white p-5 shadow-2xl sm:p-7">
+      <div className="animate-pop-in max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-4 border-sky-400 bg-white p-5 shadow-2xl sm:p-7">
         {/* Header */}
-        <div className="mb-4 flex items-center gap-3 border-b-2 border-slate-100 pb-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-3xl">
+        <div className="mb-4 flex items-center gap-3.5 border-b-2 border-slate-100 pb-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-100 text-3xl shadow-xs">
             {step === "choosing"
               ? speaker.avatarEmoji
               : reactionSpeaker.avatarEmoji}
           </div>
-          <div>
-            <span className="inline-block rounded-full bg-sky-100 px-3 py-0.5 text-xs font-black text-sky-800">
-              {scenario.zoneLabel}
-            </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-block rounded-full bg-sky-100 px-3 py-0.5 text-xs font-black text-sky-800">
+                {scenario.zoneLabel}
+              </span>
+              <span className="inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-black text-amber-900">
+                {step === "choosing"
+                  ? `${speaker.name} • ${speaker.role}`
+                  : `${reactionSpeaker.name} • ${reactionSpeaker.role}`}
+              </span>
+            </div>
             <h2
               id="dilemma-title"
               className="mt-1 text-xl font-black text-slate-900 sm:text-2xl"
@@ -56,6 +77,16 @@ export function DilemmaModal({
               {scenario.title}
             </h2>
           </div>
+          {step === "choosing" && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup dialog"
+              className="min-h-[44px] shrink-0 rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
+            >
+              Tutup
+            </button>
+          )}
         </div>
 
         {/* STEP 1: CHOOSING */}
@@ -77,7 +108,7 @@ export function DilemmaModal({
                   key={choice.id}
                   type="button"
                   onClick={() => onSelectChoice(choice)}
-                  className="flex cursor-pointer items-center gap-4 rounded-2xl border-3 border-slate-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-300"
+                  className="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-b-4 border-slate-300 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 active:translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-sky-300"
                 >
                   <span
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-2xl"
@@ -152,7 +183,7 @@ export function DilemmaModal({
                   onClick={onContinue}
                   className="w-full cursor-pointer rounded-2xl bg-emerald-600 px-6 py-4 text-lg font-black text-white shadow-md transition-all hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
                 >
-                  Hebat! Lanjutkan →
+                  Hebat! Lanjutkan
                 </button>
               </div>
             )}
@@ -176,7 +207,7 @@ export function DilemmaModal({
               onClick={onContinue}
               className="w-full cursor-pointer rounded-2xl bg-emerald-600 px-6 py-4 text-lg font-black text-white shadow-md transition-all hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
             >
-              Bagus! Lanjutkan →
+              Bagus! Lanjutkan
             </button>
           </div>
         )}

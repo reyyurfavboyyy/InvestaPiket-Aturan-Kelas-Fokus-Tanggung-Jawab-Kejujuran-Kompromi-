@@ -13,6 +13,7 @@ import {
   SCENARIOS,
   getBadgeForMetrics,
 } from "@/data/scenarios";
+import { soundEngine } from "@/lib/sound";
 import {
   ChoiceOption,
   CompletedDayRecord,
@@ -56,9 +57,14 @@ interface GameContextValue {
   reflections: ReflectionLogItem[];
   history: CompletedDayRecord[];
   isHydrated: boolean;
+  soundEnabled: boolean;
+  hasInteracted: boolean;
+  toggleSound: () => void;
+  triggerFallbackBacksound: () => void;
   startGame: () => void;
   selectPhaseLevel: (phase: PhaseId, level: 1 | 2 | 3) => void;
   openScenario: (scenarioId: string) => void;
+  closeScenario: () => void;
   selectChoice: (choice: ChoiceOption) => void;
   selectRepair: (repair: RepairOption) => void;
   finishScenarioStep: () => void;
@@ -74,6 +80,7 @@ const INITIAL_METRICS: Metrics = {
 
 const CURRENT_STORAGE_KEY = "piket_kelas_current_v2";
 const HISTORY_STORAGE_KEY = "piket_kelas_history_v1";
+const SOUND_STORAGE_KEY = "piket_kelas_sound_v1";
 
 const DEFAULT_PERSISTED: PersistedGameState = {
   screen: "welcome",
@@ -102,6 +109,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedGameState>(DEFAULT_PERSISTED);
   const [history, setHistory] = useState<CompletedDayRecord[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
   const [interactionStep, setInteractionStep] =
@@ -135,11 +144,20 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           setHistory(parsedHistory);
         }
       }
+      const savedSound = window.localStorage.getItem(SOUND_STORAGE_KEY);
+      if (savedSound !== null) {
+        const parsedSound = savedSound === "true";
+        setSoundEnabled(parsedSound);
+        soundEngine.setEnabled(parsedSound);
+      }
     } catch {
       // Ignore malformed localStorage data
     } finally {
       setIsHydrated(true);
     }
+    return () => {
+      soundEngine.stopBacksound();
+    };
   }, []);
 
   // Persist current game state
@@ -192,7 +210,32 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [activeScenarioId]
   );
 
+  const triggerFallbackBacksound = useCallback(() => {
+    if (soundEnabled && hasInteracted) {
+      soundEngine.startBacksound();
+    }
+  }, [soundEnabled, hasInteracted]);
+
+  const toggleSound = useCallback(() => {
+    setHasInteracted(true);
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      soundEngine.setEnabled(next);
+      if (next) {
+        soundEngine.playClick();
+      }
+      try {
+        window.localStorage.setItem(SOUND_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  }, []);
+
   const startGame = useCallback(() => {
+    setHasInteracted(true);
+    soundEngine.playClick();
     setState({
       screen: "playing",
       phaseIndex: 0,
@@ -211,6 +254,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const selectPhaseLevel = useCallback(
     (phase: PhaseId, level: 1 | 2 | 3) => {
+      setHasInteracted(true);
       const target = SCENARIOS.find(
         (s) => s.phase === phase && s.level === level
       );
@@ -234,6 +278,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const openScenario = useCallback(
     (scenarioId: string) => {
       if (!unlockedScenarioIds.includes(scenarioId)) return;
+      setHasInteracted(true);
+      soundEngine.playClick();
       const target = SCENARIOS.find((s) => s.id === scenarioId);
       if (target) {
         const phaseIdx = PHASE_ORDER.indexOf(target.phase);
@@ -251,7 +297,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [unlockedScenarioIds]
   );
 
+  const closeScenario = useCallback(() => {
+    setActiveScenarioId(null);
+    setInteractionStep("idle");
+    setSelectedChoice(null);
+    setSelectedRepair(null);
+  }, []);
+
   const selectChoice = useCallback((choice: ChoiceOption) => {
+    if (choice.quality === "best") {
+      soundEngine.playSuccess();
+    } else {
+      soundEngine.playClick();
+    }
     setSelectedChoice(choice);
     setLastDelta(choice.delta);
     setState((prev) => ({
@@ -262,6 +320,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const selectRepair = useCallback((repair: RepairOption) => {
+    soundEngine.playSuccess();
     setSelectedRepair(repair);
     setLastDelta(repair.delta);
     setState((prev) => ({
@@ -325,6 +384,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const allDone = SCENARIOS.every((s) => updatedCompleted.includes(s.id));
 
     if (allDone) {
+      soundEngine.playBell();
       const badge = getBadgeForMetrics(state.metrics);
       const record: CompletedDayRecord = {
         id: `${Date.now()}`,
@@ -426,9 +486,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     reflections: state.reflections,
     history,
     isHydrated,
+    soundEnabled,
+    hasInteracted,
+    toggleSound,
+    triggerFallbackBacksound,
     startGame,
     selectPhaseLevel,
     openScenario,
+    closeScenario,
     selectChoice,
     selectRepair,
     finishScenarioStep,
